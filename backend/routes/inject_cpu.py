@@ -1,31 +1,15 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-import time
 
 from database.db import get_db
-from services.log_service import create_log
+from services.failure_service import create_failure_event
+from simulators.cpu_spike import simulate_cpu_spike
 
 router = APIRouter(prefix="/inject")
 
 
 @router.post("/cpu-spike")
 def cpu_spike(db: Session = Depends(get_db)):
-
-    # simulate load
-    time.sleep(1)
-
-    create_log(
-        db,
-        "WARNING",
-        "CPU Usage at 95%",
-        "cpu-simulator"
-    )
-
-    create_log(
-        db,
-        "ERROR",
-        "Service Unresponsive due to CPU Spike",
-        "cpu-simulator"
-    )
-
-    return {"status": "cpu-spike injected"}
+    result = simulate_cpu_spike(db)
+    create_failure_event(db, "CPU_SPIKE", "ACTIVE")
+    return result

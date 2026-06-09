@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from database.db import engine
 from database.models import Base
@@ -16,7 +17,17 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="Chaos Demo Platform",
-    version="1.0.0"
+    version="1.0.0",
+    description="Error Generation & Runtime Log Producer for SmartOps AI"
+)
+
+# CORS middleware for frontend integration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # In production, replace with specific origins
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # Register routes
@@ -31,5 +42,23 @@ app.include_router(gateway_router)
 @app.get("/")
 def root():
     return {
-        "message": "Chaos Demo Platform Running"
+        "message": "Chaos Demo Platform Running",
+        "version": "1.0.0",
+        "status": "operational",
+        "endpoints": {
+            "health": "/health",
+            "logs": "/logs",
+            "failures": "/failures",
+            "status": "/status",
+            "payment": "/payment",
+            "chaos_injection": {
+                "db_timeout": "/inject/db-timeout",
+                "memory_leak": "/inject/memory-leak",
+                "cpu_spike": "/inject/cpu-spike",
+                "missing_env": "/inject/missing-env",
+                "gateway_failure": "/inject/gateway-failure",
+                "null_pointer": "/inject/null-pointer",
+                "slow_response": "/inject/slow-response"
+            }
+        }
     }

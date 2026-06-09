@@ -1,0 +1,150 @@
+{
+  "info": {
+    "name": "Chaos Demo Platform",
+    "description": "Complete API collection for Chaos Demo Platform",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Core Endpoints",
+      "item": [
+        {
+          "name": "Root",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/"
+          }
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payment APIs",
+      "item": [
+        {
+          "name": "Create Payment",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/payment?amount=100",
+              "query": [
+                {
+                  "key": "amount",
+                  "value": "100"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Payments",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/payments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Log & Status APIs",
+      "item": [
+        {
+          "name": "Get Logs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/logs?limit=50",
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Failures",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/failures"
+          }
+        },
+        {
+          "name": "Get Status",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chaos Injection",
+      "item": [
+        {
+          "name": "Inject DB Timeout",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/inject/db-timeout"
+          }
+        },
+        {
+          "name": "Inject Memory Leak",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/inject/memory-leak"
+          }
+        },
+        {
+          "name": "Inject CPU Spike",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/inject/cpu-spike"
+          }
+        },
+        {
+          "name": "Inject Missing ENV",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/inject/missing-env"
+          }
+        },
+        {
+          "name": "Inject Gateway Failure",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/inject/gateway-failure"
+          }
+        },
+        {
+          "name": "Inject Null Pointer",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/inject/null-pointer"
+          }
+        },
+        {
+          "name": "Inject Slow Response",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/inject/slow-response"
+          }
+        }
+      ]
+    }
+  ]
+}
