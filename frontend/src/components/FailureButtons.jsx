@@ -19,16 +19,16 @@ const FailureButtons = ({ onInjectionSuccess }) => {
     
     try {
       const response = await injectionFn();
-      setMessage(`✅ ${name} injected successfully!`);
+      setMessage(`${name} injected successfully! Check logs table below.`);
       
       if (onInjectionSuccess) {
         onInjectionSuccess();
       }
       
-      setTimeout(() => setMessage(''), 3000);
+      setTimeout(() => setMessage(''), 4000);
     } catch (error) {
-      setMessage(`❌ Failed to inject ${name}: ${error.message}`);
-      setTimeout(() => setMessage(''), 5000);
+      setMessage(`Failed to inject ${name}: ${error.message}`);
+      setTimeout(() => setMessage(''), 6000);
     } finally {
       setLoading(null);
     }
@@ -36,119 +36,176 @@ const FailureButtons = ({ onInjectionSuccess }) => {
 
   const buttons = [
     { 
-      name: 'DB Timeout', 
+      name: 'Database Timeout', 
       fn: injectDbTimeout, 
-      color: 'from-red-600 to-red-700 hover:from-red-500 hover:to-red-600',
-      icon: '🗄️',
-      description: 'Simulate database connection timeout'
+      description: 'Simulate connection exhaustion and locked database queries',
+      theme: 'rose',
+      glowClass: 'glow-rose',
+      borderClass: 'border-rose-500/20 hover:border-rose-500/50',
+      bgClass: 'bg-rose-500/5 hover:bg-rose-500/10 text-rose-400',
+      icon: (
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+        </svg>
+      )
     },
     { 
       name: 'Memory Leak', 
       fn: injectMemoryLeak, 
-      color: 'from-orange-600 to-orange-700 hover:from-orange-500 hover:to-orange-600',
-      icon: '💾',
-      description: 'Trigger memory exhaustion'
+      description: 'Trigger memory allocation loops to force OOM errors',
+      theme: 'amber',
+      glowClass: 'glow-amber',
+      borderClass: 'border-amber-500/20 hover:border-amber-500/50',
+      bgClass: 'bg-amber-500/5 hover:bg-amber-500/10 text-amber-400',
+      icon: (
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+      )
     },
     { 
       name: 'CPU Spike', 
       fn: injectCpuSpike, 
-      color: 'from-yellow-600 to-yellow-700 hover:from-yellow-500 hover:to-yellow-600',
-      icon: '⚡',
-      description: 'Create CPU overload scenario'
+      description: 'Force runtime infinite loops to trigger 100% compute load',
+      theme: 'orange',
+      glowClass: 'glow-orange',
+      borderClass: 'border-orange-500/20 hover:border-orange-500/50',
+      bgClass: 'bg-orange-500/5 hover:bg-orange-500/10 text-orange-400',
+      icon: (
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      )
     },
     { 
-      name: 'Missing ENV', 
+      name: 'Missing Env', 
       fn: injectMissingEnv, 
-      color: 'from-green-600 to-green-700 hover:from-green-500 hover:to-green-600',
-      icon: '⚙️',
-      description: 'Missing environment variable'
+      description: 'Unset required configuration environment variables',
+      theme: 'violet',
+      glowClass: 'glow-violet',
+      borderClass: 'border-violet-500/20 hover:border-violet-500/50',
+      bgClass: 'bg-violet-500/5 hover:bg-violet-500/10 text-violet-400',
+      icon: (
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      )
     },
     { 
       name: 'Gateway Failure', 
       fn: injectGatewayFailure, 
-      color: 'from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600',
-      icon: '🌐',
-      description: 'External service unavailable'
+      description: 'Simulate upstream HTTP gateway timeouts and connection aborts',
+      theme: 'indigo',
+      glowClass: 'glow-indigo',
+      borderClass: 'border-indigo-500/20 hover:border-indigo-500/50',
+      bgClass: 'bg-indigo-500/5 hover:bg-indigo-500/10 text-indigo-400',
+      icon: (
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2" />
+        </svg>
+      )
     },
     { 
-      name: 'Null Pointer', 
+      name: 'Null Exception', 
       fn: injectNullPointer, 
-      color: 'from-purple-600 to-purple-700 hover:from-purple-500 hover:to-purple-600',
-      icon: '❌',
-      description: 'Runtime exception error'
+      description: 'Simulate code reference failures causing unhandled exceptions',
+      theme: 'pink',
+      glowClass: 'glow-pink',
+      borderClass: 'border-pink-500/20 hover:border-pink-500/50',
+      bgClass: 'bg-pink-500/5 hover:bg-pink-500/10 text-pink-400',
+      icon: (
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      )
     },
     { 
       name: 'Slow Response', 
       fn: injectSlowResponse, 
-      color: 'from-pink-600 to-pink-700 hover:from-pink-500 hover:to-pink-600',
-      icon: '🐌',
-      description: 'Performance degradation'
+      description: 'Inject thread locks causing severe processing latency',
+      theme: 'emerald',
+      glowClass: 'glow-emerald',
+      borderClass: 'border-emerald-500/20 hover:border-emerald-500/50',
+      bgClass: 'bg-emerald-500/5 hover:bg-emerald-500/10 text-emerald-400',
+      icon: (
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      )
     }
   ];
 
   return (
-    <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl shadow-2xl p-8 border border-slate-700">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="text-3xl font-bold text-white flex items-center gap-3">
-            <span className="text-4xl">🔥</span>
-            Chaos Injection Control Panel
-          </h2>
-          <p className="text-slate-400 mt-2">Select a failure scenario to simulate in real-time</p>
-        </div>
-        <div className="bg-indigo-500/20 px-4 py-2 rounded-lg border border-indigo-500/30">
-          <span className="text-indigo-300 font-semibold">7 Scenarios</span>
-        </div>
+    <div className="glass-panel rounded-2xl p-6 relative">
+      <div className="mb-6">
+        <h2 className="text-lg font-bold text-gray-200 flex items-center gap-2">
+          <span className="w-2.5 h-2.5 bg-indigo-500 rounded-full animate-ping"></span>
+          <span>Failure Injection Control Center</span>
+        </h2>
+        <p className="text-xs text-gray-400 mt-1">
+          Trigger real-time failure scenarios to simulate production incidents and write diagnostics logs.
+        </p>
       </div>
       
       {message && (
-        <div className={`mb-6 p-4 rounded-xl border backdrop-blur-sm ${
-          message.includes('✅') 
-            ? 'bg-green-500/10 border-green-500/30 text-green-300' 
-            : 'bg-red-500/10 border-red-500/30 text-red-300'
+        <div className={`mb-6 p-4 rounded-xl border text-xs font-semibold backdrop-blur-sm animate-pulse transition-all ${
+          message.includes('successfully') 
+            ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.1)]' 
+            : 'bg-red-500/10 border-red-500/20 text-red-400 shadow-[0_0_15px_rgba(239,68,68,0.1)]'
         }`}>
           <div className="flex items-center gap-2">
-            <span className="text-2xl">{message.includes('✅') ? '✅' : '❌'}</span>
-            <span className="font-medium">{message}</span>
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>{message}</span>
           </div>
         </div>
       )}
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        {buttons.map(({ name, fn, color, icon, description }) => (
+        {buttons.map(({ name, fn, description, borderClass, bgClass, icon, glowClass }) => (
           <button
             key={name}
             onClick={() => handleInject(name, fn)}
-            disabled={loading === name}
-            className={`group relative bg-gradient-to-br ${color} text-white font-semibold py-5 px-6 rounded-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed hover:scale-105 hover:shadow-2xl border border-white/10`}
+            disabled={loading !== null}
+            className={`group text-left p-5 rounded-xl border ${borderClass} bg-[#0a0f24]/30 backdrop-blur-sm hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 disabled:scale-100 disabled:cursor-not-allowed ${loading === name ? glowClass : ''}`}
           >
-            <div className="flex flex-col items-center gap-2">
-              <span className="text-4xl group-hover:scale-110 transition-transform">{icon}</span>
-              {loading === name ? (
-                <div className="flex flex-col items-center">
-                  <svg className="animate-spin h-6 w-6 mb-2" viewBox="0 0 24 24">
+            <div className="flex flex-col h-full justify-between gap-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className={`p-2.5 rounded-lg border border-white/[0.04] ${bgClass}`}>
+                  {icon}
+                </div>
+                <div className="w-2 h-2 rounded-full bg-white/10 group-hover:bg-indigo-400/50 group-hover:animate-ping transition-colors"></div>
+              </div>
+              
+              <div>
+                <span className="text-sm font-bold text-gray-200 block group-hover:text-indigo-300 transition-colors">
+                  {name}
+                </span>
+                <span className="text-[11px] text-gray-500 leading-normal block mt-1">
+                  {description}
+                </span>
+              </div>
+              
+              {loading === name && (
+                <div className="flex items-center gap-2 mt-2 pt-2 border-t border-white/[0.04]">
+                  <svg className="animate-spin h-3.5 w-3.5 text-gray-400" viewBox="0 0 24 24">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                   </svg>
-                  <span className="text-sm">Injecting...</span>
+                  <span className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">Simulating...</span>
                 </div>
-              ) : (
-                <>
-                  <span className="text-lg font-bold">{name}</span>
-                  <span className="text-xs text-white/70 text-center">{description}</span>
-                </>
               )}
             </div>
           </button>
         ))}
       </div>
       
-      <div className="mt-6 flex items-center gap-2 text-sm text-slate-400 bg-slate-800/50 p-4 rounded-lg border border-slate-700/50">
-        <span className="text-xl">💡</span>
-        <p>
-          <strong className="text-slate-300">Pro Tip:</strong> Each injection generates realistic error logs and updates system status immediately.
-          All events are tracked for SmartOps AI analysis.
-        </p>
+      <div className="mt-6 text-[10px] text-gray-500 border-t border-white/[0.05] pt-4 flex items-center gap-1.5 font-medium">
+        <svg className="w-3.5 h-3.5 text-indigo-400/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Injecting a failure triggers specialized simulators to update log tables and platform health status instantaneously.</span>
       </div>
     </div>
   );

@@ -20,10 +20,7 @@ const ActiveFailure = ({ refreshTrigger }) => {
 
   useEffect(() => {
     fetchFailures();
-    
-    // Auto-refresh every 5 seconds
     const interval = setInterval(fetchFailures, 5000);
-    
     return () => clearInterval(interval);
   }, [refreshTrigger]);
 
@@ -38,33 +35,12 @@ const ActiveFailure = ({ refreshTrigger }) => {
     });
   };
 
-  const getFailureDetails = (type) => {
-    const details = {
-      DB_TIMEOUT: { icon: '🗄️', color: 'from-red-500 to-red-600', name: 'Database Timeout' },
-      MEMORY_LEAK: { icon: '💾', color: 'from-orange-500 to-orange-600', name: 'Memory Leak' },
-      CPU_SPIKE: { icon: '⚡', color: 'from-yellow-500 to-yellow-600', name: 'CPU Spike' },
-      MISSING_ENV: { icon: '⚙️', color: 'from-green-500 to-green-600', name: 'Missing ENV' },
-      GATEWAY_FAILURE: { icon: '🌐', color: 'from-blue-500 to-blue-600', name: 'Gateway Failure' },
-      NULL_POINTER: { icon: '❌', color: 'from-purple-500 to-purple-600', name: 'Null Pointer' },
-      SLOW_RESPONSE: { icon: '🐌', color: 'from-pink-500 to-pink-600', name: 'Slow Response' }
-    };
-    return details[type] || { icon: '🔥', color: 'from-gray-500 to-gray-600', name: type };
-  };
-
   if (loading) {
     return (
-      <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl shadow-2xl p-8 border border-slate-700">
-        <h2 className="text-2xl font-bold mb-6 text-white flex items-center gap-3">
-          <span className="text-3xl">📜</span>
-          Failure History
-        </h2>
+      <div className="bg-gray-900/50 backdrop-blur-sm rounded-lg border border-gray-800 p-6">
+        <h2 className="text-lg font-semibold text-gray-100 mb-4">Failure History</h2>
         <div className="flex items-center justify-center py-12">
-          <div className="relative">
-            <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-indigo-500"></div>
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-              <div className="w-8 h-8 bg-indigo-500 rounded-full animate-pulse"></div>
-            </div>
-          </div>
+          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-gray-600"></div>
         </div>
       </div>
     );
@@ -72,95 +48,77 @@ const ActiveFailure = ({ refreshTrigger }) => {
 
   if (error) {
     return (
-      <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl shadow-2xl p-8 border border-slate-700">
-        <h2 className="text-2xl font-bold mb-6 text-white flex items-center gap-3">
-          <span className="text-3xl">📜</span>
-          Failure History
-        </h2>
-        <div className="bg-red-500/10 border border-red-500/30 text-red-300 p-6 rounded-xl">
-          <div className="flex items-center gap-3">
-            <span className="text-3xl">❌</span>
-            <div>
-              <p className="font-semibold">Connection Error</p>
-              <p className="text-sm text-red-400 mt-1">{error}</p>
-            </div>
-          </div>
+      <div className="bg-gray-900/50 backdrop-blur-sm rounded-lg border border-gray-800 p-6">
+        <h2 className="text-lg font-semibold text-gray-100 mb-4">Failure History</h2>
+        <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-4 rounded text-sm">
+          Connection Error: {error}
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl shadow-2xl p-8 border border-slate-700">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="text-2xl font-bold text-white flex items-center gap-3">
-            <span className="text-3xl">📜</span>
-            Failure History
-          </h2>
-          <p className="text-slate-400 text-sm mt-1">Complete timeline of injected failures</p>
+    <div className="glass-panel rounded-2xl p-6 flex flex-col justify-between h-full min-h-[340px]">
+      <div>
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h2 className="text-sm font-bold text-gray-200 uppercase tracking-widest flex items-center gap-2">
+              <svg className="w-4 h-4 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Incident Registry History</span>
+            </h2>
+            <p className="text-[10px] text-gray-400 mt-1">Timeline logs of all active and resolved injections</p>
+          </div>
+          <div className="bg-[#0b0f24]/80 text-purple-400 border border-purple-500/20 px-2.5 py-1 rounded-lg text-xs font-bold font-mono shadow-[0_0_15px_rgba(168,85,247,0.1)]">
+            {failures.length}
+          </div>
         </div>
-        <div className="bg-purple-500 text-white px-4 py-2 rounded-lg font-bold">
-          {failures.length}
-        </div>
-      </div>
-      
-      {failures.length === 0 ? (
-        <div className="text-center py-20 bg-slate-800/50 rounded-xl border border-slate-700">
-          <div className="text-6xl mb-4">📝</div>
-          <p className="text-xl text-slate-300 font-semibold">No failures recorded yet</p>
-          <p className="text-slate-400 mt-2">Inject a failure to see it tracked here</p>
-        </div>
-      ) : (
-        <div className="space-y-3 max-h-[500px] overflow-y-auto pr-2">
-          {failures.map((failure, index) => {
-            const details = getFailureDetails(failure.failure_type);
-            return (
+        
+        {failures.length === 0 ? (
+          <div className="text-center py-12 bg-white/[0.01] rounded-xl border border-white/[0.04] p-6">
+            <p className="text-gray-400 text-xs font-semibold">No injection registry records found.</p>
+            <p className="text-gray-600 text-[10px] mt-1 font-medium">Use the panel above to simulate your first system failure.</p>
+          </div>
+        ) : (
+          <div className="space-y-2.5 max-h-48 overflow-y-auto pr-1">
+            {failures.map((failure) => (
               <div
                 key={failure.id}
-                className="group relative bg-slate-800/50 backdrop-blur-sm p-5 rounded-xl border border-slate-700 hover:border-purple-500/50 transition-all duration-300 hover:shadow-xl"
-                style={{ animationDelay: `${index * 0.05}s` }}
+                className="bg-[#0b0f24]/30 backdrop-blur-sm p-3 rounded-xl border border-white/[0.04] hover:border-white/10 transition-colors flex items-center justify-between"
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4 flex-1">
-                    <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${details.color} flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform`}>
-                      <span className="text-3xl">{details.icon}</span>
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-1">
-                        <span className="font-mono font-bold text-lg text-white">
-                          {details.name}
-                        </span>
-                        <span className={`px-3 py-1 text-xs font-bold rounded-full ${
-                          failure.status === 'ACTIVE' 
-                            ? 'bg-red-500 text-white animate-pulse' 
-                            : 'bg-green-500 text-white'
-                        }`}>
-                          {failure.status}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 text-sm text-slate-400">
-                        <span>🕒</span>
-                        <span className="font-mono">{formatTimestamp(failure.created_at)}</span>
-                      </div>
-                    </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span className="font-mono text-xs text-gray-200 font-bold">
+                      {failure.failure_type}
+                    </span>
+                    <span className={`px-2 py-0.5 text-[9px] font-bold rounded-full uppercase tracking-wider ${
+                      failure.status === 'ACTIVE' 
+                        ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' 
+                        : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                    }`}>
+                      {failure.status}
+                    </span>
                   </div>
-                  <div className="text-slate-500 font-mono text-sm">
-                    #{failure.id}
+                  <div className="text-[10px] text-gray-500 font-mono font-medium">
+                    {formatTimestamp(failure.created_at)}
                   </div>
                 </div>
+                <div className="text-gray-500 font-mono text-xs font-bold bg-white/[0.02] border border-white/[0.04] px-2 py-1 rounded-lg">
+                  #{failure.id}
+                </div>
               </div>
-            );
-          })}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+      </div>
       
-      <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
-        <div className="flex items-center gap-2">
-          <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse"></div>
-          <span>Live tracking • Auto-refresh: 5s</span>
+      <div className="mt-4 flex items-center justify-between text-[10px] text-gray-500 border-t border-white/[0.04] pt-3 font-semibold">
+        <div className="flex items-center gap-1.5">
+          <div className="w-1.5 h-1.5 bg-purple-500 rounded-full animate-ping"></div>
+          <span>Automatic audit active</span>
         </div>
-        <span>Total events: {failures.length}</span>
+        <span>Total simulated: {failures.length}</span>
       </div>
     </div>
   );
